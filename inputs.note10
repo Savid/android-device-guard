@@ -1,0 +1,3 @@
+touch sec_touchscreen
+pen sec_e-pen
+buttons gpio_keys

@@ -1,0 +1,18 @@
+[package]
+name = "android-device-guard"
+version = "0.0.1"
+edition = "2024"
+license = "MIT"
+description = "Lets automation use a rooted Android phone only while nobody touches it"
+publish = false
+
+[dependencies]
+libc = "0.2"
+ring = { version = "0.17.14", features = ["std"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

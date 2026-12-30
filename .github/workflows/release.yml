@@ -1,0 +1,24 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - run: rustup toolchain install
+      - run: rustup target add aarch64-linux-android
+      - run: ./build.sh
+      - run: |
+          cd target
+          gh release create "$GITHUB_REF_NAME" android-device-guard.tar.gz --verify-tag --generate-notes \
+            --notes "SHA-256: \`$(sha256sum android-device-guard.tar.gz)\`"
+        env:
+          GH_TOKEN: ${{ github.token }}

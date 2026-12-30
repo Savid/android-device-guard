@@ -1,0 +1,24 @@
+[Unit]
+Description=Link to the guard on Android device %i
+
+[Service]
+Type=exec
+# host.key and phone-*.pub, in ~/.local/state.
+StateDirectory=android-device-guard
+StateDirectoryMode=0700
+WorkingDirectory=%S/android-device-guard
+# Optional. Decrypted from ~/.config/credstore.encrypted for this service only.
+ImportCredential=android-pin-%i
+ExecStart=%h/.local/bin/android-device-guard host %i
+Restart=always
+RestartSec=4
+# Its own files are wrong. Trying again would not help.
+RestartPreventExitStatus=78
+# This may have started the adb server that the whole PC shares.
+KillMode=process
+UMask=0077
+LimitCORE=0
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target
